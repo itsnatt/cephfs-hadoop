@@ -49,8 +49,17 @@
     </distributionManagement>
     
     <properties>
-    	<hadoop.version>2.4.0</hadoop.version>
+    	<hadoop.version>3.3.1</hadoop.version>
+    	<!--
+    	  Compile-time API only. Maven Central has no libcephfs newer than 0.80.5,
+    	  but the com.ceph.fs.CephMount API used here is stable across releases.
+    	  At RUNTIME against Ceph 17+ (Quincy/Reef), supply the libcephfs.jar and
+    	  libcephfs_jni.so shipped with that Ceph release (packages: cephfs-java,
+    	  libcephfs-jni) on the classpath / java.library.path.
+    	-->
     	<libcephfs.version>0.80.5</libcephfs.version>
+    	<maven.compiler.source>8</maven.compiler.source>
+    	<maven.compiler.target>8</maven.compiler.target>
     </properties>
 
     <dependencies>
@@ -104,6 +113,19 @@
         </testResource>
       </testResources>
         <plugins>
+          <!--
+            Tests here are integration tests that need a live Ceph cluster and
+            native libcephfs. Skip them by default; run manually with:
+              mvn test -DskipTests=false
+          -->
+          <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-surefire-plugin</artifactId>
+            <version>2.22.2</version>
+            <configuration>
+              <skipTests>true</skipTests>
+            </configuration>
+          </plugin>
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
              <artifactId>maven-compiler-plugin</artifactId>
